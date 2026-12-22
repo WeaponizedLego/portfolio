@@ -393,14 +393,17 @@ function funnel(): Points {
   });
 }
 
-// ---- 13: four small worlds around one core, one for each project --------------------------------------------
+// ---- 13: seven small worlds around one core, one for each project --------------------------------------------
 const GOLD: Vec = [1, 0.78, 0.36];
 const orbit = (radius: number, a: number): Vec => [radius * Math.cos(a), radius * 0.16 * Math.sin(a + radius * 3), radius * Math.sin(a)];
 export const WORLDS = [
-  { name: "weeve", radius: 0.55, angle: 0.6, size: 0.12, color: TEAL },
-  { name: "shardbox", radius: 0.85, angle: 2.5, size: 0.15, color: VIOLET },
-  { name: "hunters-ui", radius: 1.15, angle: 4.2, size: 0.18, color: GOLD },
-  { name: "milky-way", radius: 1.45, angle: 5.8, size: 0.14, color: ICE },
+  { name: "weeve", radius: 0.42, angle: 0.6, size: 0.09, color: TEAL },
+  { name: "kestrel", radius: 0.6, angle: 2.9, size: 0.12, color: CORAL },
+  { name: "claude-view", radius: 0.78, angle: 5, size: 0.11, color: LIME },
+  { name: "mage-defender", radius: 0.96, angle: 1.3, size: 0.13, color: AMBER },
+  { name: "shardbox", radius: 1.14, angle: 3.6, size: 0.13, color: VIOLET },
+  { name: "hunters-ui", radius: 1.32, angle: 5.6, size: 0.16, color: GOLD },
+  { name: "milky-way", radius: 1.5, angle: 2.2, size: 0.13, color: ICE },
 ].map((w) => ({ ...w, at: orbit(w.radius, w.angle) }));
 function worlds(): Points {
   return build(14, (r, put) => {
@@ -437,7 +440,137 @@ function cloth(): Points {
   });
 }
 
-// ---- 15: a file that comes apart into pieces ----------------------------------------------------------------------
+// ---- 15: a wall of photos, with one taken down to look at ------------------------------------------------------------
+const FRAMES: [number, number] = [9, 6];
+/** A small landscape: sky, a sun and a ridge. (u, v) is -1..1 across the photo; `id` makes each one different. */
+function photo(u: number, v: number, id: number): Vec {
+  const warm = hash2(id, 1, 31);
+  const ridge = -0.25 + 0.35 * Math.sin(u * 2.3 + id * 1.7) + 0.16 * Math.sin(u * 6.1 + id);
+  if (v < ridge) return times(mix(DEEP, TEAL, hash2(id, 2, 31)), 0.55 + 0.35 * (v + 1));
+  if (Math.hypot(u - hash2(id, 3, 31) + 0.5, (v - 0.45) * 0.7) < 0.2) return times(PAPER, 1.3);
+  return times(mix(warm < 0.5 ? AMBER : ICE, warm < 0.5 ? CORAL : VIOLET, clamp01((v + 0.4) / 1.4)), 0.5);
+}
+function photos(): Points {
+  return build(19, (r, put) => {
+    const u = r(3) * 2 - 1, v = r(4) * 2 - 1;
+    const rim = r(5);
+    const x = rim < 0.15 ? Math.sign(u) : u, y = rim >= 0.15 && rim < 0.35 ? Math.sign(v) : v;
+    if (r(0) < 0.24) {
+      const c = rim < 0.35 ? times(PAPER, 1.15) : times(photo(u, v, 4), 1.15);
+      return put([0.3 + x * 0.54, -0.1 + y * 0.38, 0.75], c);
+    }
+    const i = Math.floor(r(1) * FRAMES[0]), j = Math.floor(r(2) * FRAMES[1]);
+    const id = i * FRAMES[1] + j + 10;
+    // The wall bends around whoever stands in front of it.
+    const a = ((i + x * 0.36 + 0.5) / FRAMES[0] - 0.5) * 1.75;
+    const c = rim < 0.35 ? times(ICE, 0.8) : times(photo(u, v, id), 0.7);
+    put([1.75 * Math.sin(a), (j + y * 0.35 - (FRAMES[1] - 1) / 2) * 0.34, 1.35 - 1.75 * Math.cos(a)], c, i * 0.07 + j * 0.03);
+  });
+}
+
+// ---- 16: agents on the left, their tools in the middle, the files they touch on the right -----------------------------
+const AGENTS = Array.from({ length: 6 }, (_, i): Vec => [-1.05 + (i % 2 ? 0.17 : -0.17), 0.58 - Math.floor(i / 2) * 0.58, 0]);
+const KIT = Array.from({ length: 5 }, (_, i): Vec => [0, 0.68 - i * 0.34, 0]);
+const FILES = Array.from({ length: 10 }, (_, i): Vec => [0.95 + (i % 3 ? 0.13 : 0), 0.74 - i * 0.165, 0]);
+function agents(): Points {
+  return build(20, (r, put) => {
+    const u = r(0);
+    const deep = (r(9) - 0.5) * 0.06;
+    if (u < 0.4) {
+      // A call flies from an agent, through a tool, to a file.
+      const id = Math.floor(r(1) * 20);
+      const from = AGENTS[id % 6], via = KIT[Math.floor(hash2(id, 1, 33) * 5)], to = FILES[Math.floor(hash2(id, 2, 33) * 10)];
+      const s = r(2) * 2;
+      const [p, q, k] = s < 1 ? [from, via, s] : [via, to, s - 1];
+      const e = k * k * (3 - 2 * k);
+      const bow = Math.sin(k * Math.PI) * 0.3 * (hash2(id, 3, 33) - 0.5) * 2;
+      put([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * e, bow + deep * 0.4], times(id % 9 ? mix(LIME, ICE, s / 2) : CORAL, 0.6), s * 0.45 + hash2(id, 4, 33));
+    } else if (u < 0.62) {
+      const p = AGENTS[Math.floor(r(1) * 6)];
+      const a = r(2) * TAU;
+      const ring = r(3);
+      if (ring < 0.45) put([p[0] + 0.125 * Math.cos(a), p[1] + 0.125 * Math.sin(a), deep], LIME, a / TAU);
+      else if (ring < 0.65) put([p[0] + 0.09 * Math.cos(a * 0.7), p[1] + 0.09 * Math.sin(a * 0.7), deep], times(ICE, 0.7));
+      else {
+        const b = onSphere(r(4), r(5));
+        put([p[0] + b[0] * 0.05, p[1] + b[1] * 0.05, b[2] * 0.05], times(PAPER, 1.1));
+      }
+    } else if (u < 0.7) {
+      // One card for each session.
+      const card = Math.floor(r(1) * 3);
+      put(onEdges(r, 2, [-1.05, 0.58 - card * 0.58, 0], [0.38, 0.23, 0.03]), times(TEAL, 0.75));
+    } else if (u < 0.85) {
+      const p = KIT[Math.floor(r(1) * 5)];
+      if (r(2) < 0.7) put(onEdges(r, 3, p, [0.19, 0.095, 0.05]), AMBER);
+      else put([(r(3) - 0.5) * 0.36, p[1] + (r(4) - 0.5) * 0.17, deep], times(AMBER, 0.4));
+    } else {
+      const i = Math.floor(r(1) * 10);
+      const p = FILES[i];
+      const w = 0.3 + 0.32 * hash2(i, 5, 33);
+      put([p[0] + r(2) * w, p[1] + (r(3) - 0.5) * 0.055, deep], times(i % 3 ? ICE : VIOLET, 0.8), r(2) * 0.3 + i * 0.1);
+    }
+  });
+}
+
+// ---- 17: a lane with a ward across it: mages behind, the dead in front --------------------------------------------------
+export const WARD = 0.55;
+const FLOOR = -0.4;
+/** The lane is a fan: wide where the dead come from, narrow at the camp. */
+const laneAt = (z: number) => 0.62 + 0.36 * clamp01((WARD - z) / 2);
+function ward(): Points {
+  return build(21, (r, put) => {
+    const u = r(0);
+    if (u < 0.14) {
+      const z = -1.45 + r(1) * 2.75;
+      const along = r(2) < 0.5;
+      const q = along ? (Math.floor(r(3) * 9) / 8) * 2 - 1 : r(3) * 2 - 1;
+      const row = along ? z : -1.45 + (Math.floor(r(1) * 13) / 12) * 2.75;
+      put([q * laneAt(row), FLOOR, row], times(DEEP, 0.95));
+    } else if (u < 0.44) {
+      // The ward: a bent, honeycombed curtain of light.
+      const a = r(1) * 2 - 1;
+      const h = r(2);
+      const cell = Math.abs(Math.sin(a * 13 + h * 7)) < 0.2 || Math.abs(Math.sin(a * 13 - h * 7)) < 0.2;
+      if (!cell && r(3) < 0.6) return put([a * 0.76, r(4) < 0.5 ? FLOOR : FLOOR + 0.72 - 0.12 * a * a, WARD - 0.2 * (1 - a * a)], times(ICE, 1.1), Math.abs(a));
+      put([a * 0.76, FLOOR + h * (0.72 - 0.12 * a * a), WARD - 0.2 * (1 - a * a)], times(mix(TEAL, ICE, h), 0.85), Math.abs(a) * 0.6 + h * 0.3);
+    } else if (u < 0.8) {
+      const id = Math.floor(r(1) ** 1.2 * 70);
+      const big = id === 0;
+      const z = big ? -0.95 : 0.1 - 1.5 * hash2(id, 1, 35);
+      const x = big ? 0 : (hash2(id, 2, 35) * 2 - 1) * laneAt(z) * 0.9;
+      const size = big ? 2.6 : 0.8 + 0.5 * hash2(id, 3, 35);
+      const b = onSphere(r(2), r(3));
+      const c = times(id % 4 ? CORAL : VIOLET, big ? 1.1 : 0.8);
+      if (r(4) < 0.35) put([x + b[0] * 0.032 * size, FLOOR + (0.16 + b[1] * 0.035) * size, z + b[2] * 0.032 * size], times(c, 1.25), z * -0.5 + 1);
+      else {
+        const y = r(5);
+        const w = 0.045 * size * (1 - y * 0.7);
+        put([x + w * Math.cos(r(6) * TAU), FLOOR + y * 0.13 * size, z + w * Math.sin(r(6) * TAU)], times(c, 0.6), z * -0.5 + 1);
+      }
+    } else {
+      const id = Math.floor(r(1) * 5);
+      const x = (id - 2) * 0.24, z = WARD + 0.34 + 0.1 * hash2(id, 4, 35);
+      const hue = [AMBER, ICE, LIME, GOLD, VIOLET][id];
+      const k = r(2);
+      if (k < 0.5) {
+        // Robe and pointed hat.
+        const y = r(3);
+        const w = y < 0.6 ? 0.075 * (1 - y) : 0.075 * (1 - (y - 0.6) / 0.4);
+        put([x + w * Math.cos(r(4) * TAU), FLOOR + y * 0.34, z + w * Math.sin(r(4) * TAU)], times(hue, 0.9));
+      } else {
+        // A spell on its way over the ward.
+        const s = r(3);
+        const to: Vec = [x * 1.6 + (hash2(id, 5, 35) - 0.5) * 0.5, FLOOR + 0.12, -0.25 - 0.6 * hash2(id, 6, 35)];
+        const from: Vec = [x, FLOOR + 0.3, z];
+        const p = mix(from, to, s);
+        const b = onSphere(r(4), r(5));
+        put([p[0] + b[0] * 0.014, p[1] + Math.sin(s * Math.PI) * 0.55 + b[1] * 0.014, p[2] + b[2] * 0.014], times(hue, 0.8), s * 0.8 + id * 0.23);
+      }
+    }
+  });
+}
+
+// ---- 18: a file that comes apart into pieces ----------------------------------------------------------------------
 const CUTS = 5;
 function shards(): Points {
   return build(16, (r, put) => {
@@ -458,7 +591,7 @@ function shards(): Points {
   });
 }
 
-// ---- 16: a game's unit frame: a gilt medallion, slanted bars and a row of slots -------------------------------------
+// ---- 19: a game's unit frame: a gilt medallion, slanted bars and a row of slots -------------------------------------
 const LEAN = 0.44;
 const BARS: { y: number; h: number; w: number; full: number; color: Vec }[] = [
   { y: 0.24, h: 0.15, w: 1.5, full: 0.78, color: CORAL },
@@ -504,7 +637,7 @@ function unitFrame(): Points {
   });
 }
 
-// ---- 17: the Milky Way: a bar, four arms, and us on one of them --------------------------------------------------------
+// ---- 20: the Milky Way: a bar, four arms, and us on one of them --------------------------------------------------------
 const armAt = (d: number, arm: number): number => 2.7 * Math.log(d / 0.28) + (arm * TAU) / 4;
 export const SUN: Vec = [0.82 * Math.cos(armAt(0.82, 1)), 0.02, 0.82 * Math.sin(armAt(0.82, 1))];
 function milkyWay(): Points {
@@ -529,6 +662,6 @@ function milkyWay(): Points {
   });
 }
 
-export const SHAPES: (() => Points)[] = [cloud, landing, library, pipeline, cost, guard, gateway, iceberg, helix, ripples, databases, crowd, funnel, worlds, cloth, shards, unitFrame, milkyWay];
+export const SHAPES: (() => Points)[] = [cloud, landing, library, pipeline, cost, guard, gateway, iceberg, helix, ripples, databases, crowd, funnel, worlds, cloth, photos, agents, ward, shards, unitFrame, milkyWay];
 /** The colour each shape throws on the headlines. */
-export const LIGHT: Vec[] = [ICE, TEAL, VIOLET, TEAL, AMBER, CORAL, LIME, ICE, ICE, TEAL, VIOLET, AMBER, LIME, AMBER, TEAL, VIOLET, GOLD, ICE];
+export const LIGHT: Vec[] = [ICE, TEAL, VIOLET, TEAL, AMBER, CORAL, LIME, ICE, ICE, TEAL, VIOLET, AMBER, LIME, AMBER, TEAL, CORAL, LIME, TEAL, VIOLET, GOLD, ICE];

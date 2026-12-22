@@ -20,7 +20,7 @@ const SKY_WARP: Record<Style, [number, number, number, number]> = {
   fold: [-0.5, -2.6, 0.5, 0],
 };
 /** Between view k and k + 1. */
-const BETWEEN: Style[] = ["zoom", "shift", "vortex", "pour", "zoom", "lift", "vortex", "crush", "wave", "fold", "zoom", "pour", "zoom", "wave", "crush", "fold", "vortex"];
+const BETWEEN: Style[] = ["zoom", "shift", "vortex", "pour", "zoom", "lift", "vortex", "crush", "wave", "fold", "zoom", "pour", "zoom", "wave", "shift", "zoom", "lift", "crush", "fold", "vortex"];
 
 export class Tour {
   /** The view on screen, and the one it came from. */

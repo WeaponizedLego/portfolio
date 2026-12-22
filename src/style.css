@@ -73,9 +73,9 @@ html:not(.ascii-on) .btn { border: 1px solid var(--soft); }
 #labels b { display: block; font-weight: 500; transform: translate(-50%, -50%); background: rgb(3 6 11 / .8); padding: 5px 7px; }
 
 /* The status line, as in tmux. */
-#status { position: fixed; inset: auto 0 0; z-index: 3; min-height: var(--bar); display: flex; gap: 4px; padding-inline: calc(var(--gut) - 12px); background: rgb(3 6 11 / .9); font-size: 14px; transition: opacity .35s, visibility .35s; }
+#status { position: fixed; inset: auto 0 0; z-index: 3; min-height: var(--bar); display: flex; gap: 4px; padding-inline: calc(var(--gut) - 12px); background: rgb(3 6 11 / .9); font-size: 14px; overflow-x: auto; scrollbar-width: none; transition: opacity .35s, visibility .35s; }
 .ascii-on:not(.touring) #status { opacity: 0; visibility: hidden; }
-#status a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: var(--bar); padding-inline: 12px; text-decoration: none; color: var(--soft); }
+#status a { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: var(--bar); padding-inline: 12px; text-decoration: none; color: var(--soft); }
 #status [hidden] { display: none !important; }
 #status i { font-style: normal; color: var(--accent); }
 #status a:hover { color: var(--ink); }
@@ -83,6 +83,9 @@ html:not(.ascii-on) .btn { border: 1px solid var(--soft); }
 #status a[aria-current] i { color: inherit; }
 #status :focus-visible { outline-offset: -3px; }
 
+@media (max-width: 1199px) {
+  #status a:not([aria-current], .esc) span { display: none; }
+}
 @media (max-width: 719px) {
   :root { --gut: calc(var(--cell) * 4); }
   .home { padding-inline: calc(var(--cell) * 2); }
@@ -97,6 +100,6 @@ html:not(.ascii-on) .btn { border: 1px solid var(--soft); }
   h2 { font-size: 15vw; }
   #status { padding-inline: 4px; justify-content: space-between; gap: 0; }
   #status a { padding-inline: 8px; }
-  #status a:not([aria-current], .esc) span { display: none; }
+  #status .esc { position: sticky; left: -4px; z-index: 1; background: rgb(3 6 11); } /* the way back stays in sight */
 }
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } #status { transition: none; } }

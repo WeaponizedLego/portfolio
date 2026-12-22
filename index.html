@@ -28,7 +28,7 @@
             <ul id="menu">
               <li data-line><a href="#platform" data-a="row" data-cmd="platform"><b>platform/</b><span>AWS, CDK, pipelines, cost</span></a></li>
               <li data-line><a href="#backend" data-a="row" data-cmd="backend"><b>backend/</b><span>APIs, real-time, data, Go</span></a></li>
-              <li data-line><a href="#projects" data-a="row" data-cmd="projects"><b>projects/</b><span>apps, an addon, experiments</span></a></li>
+              <li data-line><a href="#projects" data-a="row" data-cmd="projects"><b>projects/</b><span>apps, a game, experiments</span></a></li>
               <li data-line><button type="button" data-a="row" data-cmd="contact"><b>contact/</b><span>not deployed yet</span></button></li>
             </ul>
           </nav>
@@ -152,7 +152,7 @@
         <div class="copy" data-snap>
           <p class="cmd"><span>~/projects $</span> cat overview</p>
           <h2 data-a="type"><span class="l">Things</span> <span class="l">I made</span></h2>
-          <p data-a="clear">This is what I build when nobody asks me to: apps for everyday life, a new look for a game, and a few ideas that had to be tried.</p>
+          <p data-a="clear">This is what I build when nobody asks me to: apps for everyday life, a game, a new look for another, and a few ideas that had to be tried.</p>
           <p class="tools" data-a="clear">TypeScript, Go, Lua, WebGL2</p>
           <div class="btns">
             <a class="btn" data-a="button" href="#weeve">Open the first</a>
@@ -172,7 +172,38 @@
         </div>
       </section>
 
-      <section class="view stop" id="shardbox" data-tour="projects">
+      <section class="view stop" id="kestrel" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat kestrel</p>
+          <h2 data-a="type"><span class="l">Every</span> <span class="l">photo</span></h2>
+          <p data-a="clear">Kestrel is a photo manager for libraries that are too big for the others, on drives that are too slow. It keeps every detail in memory and every thumbnail in one packed file, so scrolling never waits for the disk. It ships as a single program.</p>
+          <p class="tools" data-a="clear">Go, Vue, WebSocket, GitHub Actions</p>
+        </div>
+      </section>
+
+      <section class="view stop right" id="claude-view" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat claude-view</p>
+          <h2 data-a="type"><span class="l">Agents</span> <span class="l">at work</span></h2>
+          <p data-a="clear">claude-view shows what Claude Code is doing on my machine, live. It reads the local session logs and turns every agent, tool call and file into something that moves. The glowing interface is a small kit of my own.</p>
+          <p class="tools" data-a="clear">JavaScript, Electron, CSS</p>
+          <div class="btns">
+            <a class="btn" data-a="button" href="https://weaponizedlego.github.io/claude-view/">Try the demo</a>
+            <a class="btn" data-a="button" href="https://github.com/WeaponizedLego/claude-view">Read the code</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="view stop" id="mage-defender" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat mage-defender</p>
+          <h2 data-a="type"><span class="l">Hold</span> <span class="l">the ward</span></h2>
+          <p data-a="clear">Mage Defender is a co-op browser game for up to 32 players. Mages hold a magic ward while the dead march on it, wave after wave. The server runs the fight and sends it out up to 30 times a second, and your own mage still moves at once.</p>
+          <p class="tools" data-a="clear">JavaScript, Node.js, WebSocket, Canvas</p>
+        </div>
+      </section>
+
+      <section class="view stop right" id="shardbox" data-tour="projects">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/projects $</span> cat shardbox</p>
           <h2 data-a="type"><span class="l">Silly</span> <span class="l">storage</span></h2>
@@ -185,7 +216,7 @@
         </div>
       </section>
 
-      <section class="view stop right" id="hunters-ui" data-tour="projects">
+      <section class="view stop" id="hunters-ui" data-tour="projects">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/projects $</span> cat hunters-ui</p>
           <h2 data-a="type"><span class="l">Ink and</span> <span class="l">gilt</span></h2>
@@ -194,7 +225,7 @@
         </div>
       </section>
 
-      <section class="view stop" id="milky-way" data-tour="projects">
+      <section class="view stop right" id="milky-way" data-tour="projects">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/projects $</span> cat milky-way</p>
           <h2 data-a="type"><span class="l">Drawn</span> <span class="l">in text</span></h2>
@@ -223,9 +254,12 @@
       <a data-tour="backend" href="#tools"><i>5</i><span>tools</span></a>
       <a data-tour="projects" href="#projects"><i>0</i><span>overview</span></a>
       <a data-tour="projects" href="#weeve"><i>1</i><span>weeve</span></a>
-      <a data-tour="projects" href="#shardbox"><i>2</i><span>shardbox</span></a>
-      <a data-tour="projects" href="#hunters-ui"><i>3</i><span>hunters-ui</span></a>
-      <a data-tour="projects" href="#milky-way"><i>4</i><span>milky-way</span></a>
+      <a data-tour="projects" href="#kestrel"><i>2</i><span>kestrel</span></a>
+      <a data-tour="projects" href="#claude-view"><i>3</i><span>claude-view</span></a>
+      <a data-tour="projects" href="#mage-defender"><i>4</i><span>mage-defender</span></a>
+      <a data-tour="projects" href="#shardbox"><i>5</i><span>shardbox</span></a>
+      <a data-tour="projects" href="#hunters-ui"><i>6</i><span>hunters-ui</span></a>
+      <a data-tour="projects" href="#milky-way"><i>7</i><span>milky-way</span></a>
     </nav>
     <script type="module" src="/src/main.ts"></script>
   </body>

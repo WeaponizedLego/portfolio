@@ -1,6 +1,6 @@
 import { createPage, hash2, lookThrough, mixCameras, type Cloud, type OrbitCamera, type Projector, type Scene, type Shape } from "./engine";
 import { arrival, BLEED, drawWindow } from "./bleed";
-import { costAt, GATES, LIGHT, listener, POINTS, SHAPES, strand, SUN, tool, WATER, WORLDS, type Vec } from "./shapes";
+import { costAt, GATES, LIGHT, listener, POINTS, SHAPES, strand, SUN, tool, WARD, WATER, WORLDS, type Vec } from "./shapes";
 import { ease, Tour } from "./tour";
 import "./style.css";
 
@@ -34,16 +34,19 @@ const wide: OrbitCamera[] = [
   { ...base, ty: 0.08, yaw: -1.35, pitch: 0.26, dist: 5.9, zoom: 1.2, sx: -0.24, light: 1.2 },
   { ...base, yaw: 0.85, pitch: 0.55, dist: 5.3, zoom: 1.2, sx: 0.24, light: 1.1 },
   { ...base, ty: 0.02, yaw: -1.4, pitch: 0.2, dist: 6.2, zoom: 1.2, sx: -0.24, light: 1.2 },
-  { ...base, yaw: 0.5, pitch: 0.42, dist: 6.9, zoom: 1.2, sx: 0.23, light: 1 },
+  { ...base, yaw: 0.5, pitch: 0.42, dist: 7.7, zoom: 1.2, sx: 0.23, light: 1 },
   { ...base, yaw: 0.8, pitch: 0.62, dist: 6, zoom: 1.2, sx: -0.24, light: 0.95 },
-  { ...base, yaw: -1.25, pitch: 0.28, dist: 6.5, zoom: 1.2, sx: 0.23, light: 0.95 },
-  { ...base, yaw: -1.57, pitch: 0.08, dist: 7.6, zoom: 1.2, sx: -0.24, light: 1 },
-  { ...base, yaw: 0.6, pitch: 0.6, roll: 0.18, dist: 4.9, zoom: 1.2, sx: 0.23, light: 1.05 },
+  { ...base, yaw: -1.4, pitch: 0.08, dist: 7.6, zoom: 1.2, sx: 0.23, light: 0.95 },
+  { ...base, yaw: -1.57, pitch: 0.14, dist: 7.9, zoom: 1.2, sx: -0.24, light: 1 },
+  { ...base, yaw: -1.2, pitch: 0.42, dist: 6.2, zoom: 1.2, sx: 0.23, light: 1 },
+  { ...base, yaw: -1.25, pitch: 0.28, dist: 6.5, zoom: 1.2, sx: -0.24, light: 0.95 },
+  { ...base, yaw: -1.57, pitch: 0.08, dist: 7.6, zoom: 1.2, sx: 0.23, light: 1 },
+  { ...base, yaw: 0.6, pitch: 0.6, roll: 0.18, dist: 4.9, zoom: 1.2, sx: -0.24, light: 1.05 },
 ];
 const tall: Partial<OrbitCamera>[] = [{ sy: -0.33, zoom: 1.5 }, ...Array.from({ length: wide.length - 1 }, () => ({ sx: 0, sy: -0.29, zoom: 1.2 }))];
 /** How much each view turns by itself: a full turn (rad/s) or a sway (rad). */
-const TURN = [0, 0.05, 0.07, 0, 0, 0.09, 0.08, 0.08, 0.16, 0.04, 0, 0, 0, 0.06, 0, 0, 0, 0.05];
-const SWAY = [0.16, 0, 0, 0.16, 0.14, 0, 0, 0, 0, 0, 0.22, 0.3, 0.25, 0, 0.3, 0.2, 0.24, 0];
+const TURN = [0, 0.05, 0.07, 0, 0, 0.09, 0.08, 0.08, 0.16, 0.04, 0, 0, 0, 0.06, 0, 0, 0, 0, 0, 0, 0.05];
+const SWAY = [0.16, 0, 0, 0.16, 0.14, 0, 0, 0, 0, 0, 0.22, 0.3, 0.25, 0, 0.3, 0.24, 0.2, 0.26, 0.2, 0.24, 0];
 
 const LABELS: { text: string; at: Vec }[][] = [
   [],
@@ -61,6 +64,9 @@ const LABELS: { text: string; at: Vec }[][] = [
   [{ text: "raw logs", at: [0, 1.32, 0] }, { text: "slowest first", at: [0, -1.24, 0] }],
   WORLDS.map(({ name, at, size }) => ({ text: name, at: [at[0], at[1] + size + 0.12, at[2]] as Vec })),
   [{ text: "one app", at: [0.95, 0.3, -0.95] }, { text: "one account", at: [-0.95, 0.3, 0.95] }],
+  [{ text: "the whole library", at: [-0.6, 1.14, -0.2] }, { text: "one photo", at: [0.3, -0.68, 0.75] }],
+  ["agents", "tools", "files"].map((text, i) => ({ text, at: [[-1.05, 0, 1.05][i], 0.98, 0] as Vec })),
+  [{ text: "the ward", at: [0, 0.42, WARD + 0.1] }, { text: "wave after wave", at: [0, 0.3, -1.25] }],
   [{ text: "one file", at: [-0.95, 0.72, 0] }, { text: "encrypted pieces", at: [0.85, 1.02, 0] }],
   [{ text: "health", at: [0.45, 0.56, 0] }, { text: "action bar", at: [0.1, -0.78, 0] }],
   [{ text: "you are here", at: [SUN[0], SUN[1] + 0.16, SUN[2]] }],
@@ -74,6 +80,12 @@ const redraw = () => { if (page?.frame.still) page.refresh(); };
 
 // ---- changing view -------------------------------------------------------------------------------
 let page: ReturnType<typeof createPage> | undefined;
+/** On a phone a long tour does not fit in the status line, so keep the current stop in sight. */
+function centreStop() {
+  const bar = $("#status"), here = bar.querySelector<HTMLElement>("[aria-current]");
+  if (here) bar.scrollLeft = here.offsetLeft - (bar.clientWidth - here.offsetWidth) / 2;
+}
+document.fonts.ready.then(centreStop); // the font changes the widths
 function show(k: number) {
   views.forEach((v, i) => v.classList.toggle("on", i === k));
   root.classList.toggle("touring", k !== HOME);
@@ -82,6 +94,7 @@ function show(k: number) {
     if (i + 1 === k) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
+  centreStop();
   pins = LABELS[k].map(({ text, at }) => {
     const el = document.createElement("span");
     const b = document.createElement("b");
