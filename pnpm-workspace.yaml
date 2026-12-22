@@ -1,0 +1,7 @@
+# Never install a package version that is less than 7 days old (in minutes).
+minimumReleaseAge: 10080
+
+# The only packages allowed to run install scripts.
+onlyBuiltDependencies:
+  - esbuild
+  - workerd

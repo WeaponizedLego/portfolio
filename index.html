@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glen Jensen, platform engineer</title>
+    <meta name="description" content="Glen Jensen, platform engineer and backend developer: AWS accounts, CDK libraries, delivery pipelines, cost, guardrails and tools for AI agents." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Glen Jensen, platform engineer" />
+    <meta property="og:description" content="A portfolio in a terminal, drawn live in text characters." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#03060b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+
+    <main>
+      <section class="view home" id="home">
+        <div class="term" data-stage="terminal" data-snap>
+          <p class="bar" data-line>visitor@glen: ~</p>
+          <p class="cmd" data-line><span>~ $</span> whoami</p>
+          <h1 data-a="type"><span class="l">Glen</span> <span class="l">Jensen</span></h1>
+          <p class="lead" data-line>Platform engineer and backend developer. I build the AWS ground that other teams ship on.</p>
+          <p class="cmd" data-line><span>~ $</span> ls</p>
+          <nav aria-label="Main">
+            <ul id="menu">
+              <li data-line><a href="#platform" data-a="row" data-cmd="platform"><b>platform/</b><span>AWS, CDK, pipelines, cost</span></a></li>
+              <li data-line><button type="button" data-a="row" data-cmd="backend"><b>backend/</b><span>not deployed yet</span></button></li>
+              <li data-line><button type="button" data-a="row" data-cmd="projects"><b>projects/</b><span>not deployed yet</span></button></li>
+              <li data-line><button type="button" data-a="row" data-cmd="contact"><b>contact/</b><span>not deployed yet</span></button></li>
+            </ul>
+          </nav>
+          <p class="cmd" data-line><span>~ $</span> <span id="typed"></span><i class="cursor" aria-hidden="true"></i></p>
+          <p id="out" role="status" data-line>Arrow keys and Enter, a click, or type help.</p>
+        </div>
+      </section>
+
+      <section class="view stop" id="platform">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/platform $</span> cat overview</p>
+          <h2 data-a="type"><span class="l">Solid</span> <span class="l">ground</span></h2>
+          <p data-a="clear">Product teams should not have to think about accounts, networks or certificates. I build that layer as code, so a new service starts with secure defaults and a way to production.</p>
+          <p class="tools" data-a="clear">AWS Organizations, CDK, TypeScript, Go</p>
+          <a class="btn" data-a="button" href="#library">Look inside</a>
+        </div>
+      </section>
+
+      <section class="view stop right" id="library">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/platform $</span> cat library</p>
+          <h2 data-a="type"><span class="l">Paved</span> <span class="l">roads</span></h2>
+          <p data-a="clear">I work on shared CDK construct libraries, where the safe choice is the default one. A load balancer comes with HTTPS and a redirect. Production resources come with delete protection. A container service comes with its dashboard.</p>
+          <p class="tools" data-a="clear">CDK constructs, ECS Fargate, Lambda, semantic releases</p>
+        </div>
+      </section>
+
+      <section class="view stop" id="delivery">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/platform $</span> cat delivery</p>
+          <h2 data-a="type"><span class="l">Safe</span> <span class="l">to ship</span></h2>
+          <p data-a="clear">A release tag starts the pipeline, and the pipeline does the rest: build, test, check the template against security rules, then roll out account by account in ordered waves.</p>
+          <p class="tools" data-a="clear">CDK Pipelines, GitHub Actions, OIDC, cdk-nag</p>
+        </div>
+      </section>
+
+      <section class="view stop right" id="cost">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/platform $</span> cat cost</p>
+          <h2 data-a="type"><span class="l">What it</span> <span class="l">costs</span></h2>
+          <p data-a="clear">A cloud bill says what was spent. I build the pipelines that say on what: cost per active user, cost per feature, and how today compares with last month and last year. When a run fails, the team hears about it in chat.</p>
+          <p class="tools" data-a="clear">Cost and Usage Reports, Lambda, EventBridge, DynamoDB, S3</p>
+        </div>
+      </section>
+
+      <section class="view stop" id="guardrails">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/platform $</span> cat guardrails</p>
+          <h2 data-a="type"><span class="l">Least</span> <span class="l">access</span></h2>
+          <p data-a="clear">Every function gets its own role, and the role can do one job. Access logs go to one place. Rules run in the build, where a mistake is cheap to fix.</p>
+          <p class="tools" data-a="clear">IAM, KMS, S3 access logs, policy checks in CI</p>
+        </div>
+      </section>
+
+      <section class="view stop right" id="agents">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/platform $</span> cat agents</p>
+          <h2 data-a="type"><span class="l">Tools</span> <span class="l">for AI</span></h2>
+          <p data-a="clear">AI agents are new users of the platform, so they get the same treatment. I build gateways that let them read logs, metrics and cost through narrow, read-only tools with deadlines and row limits.</p>
+          <p class="tools" data-a="clear">Model Context Protocol, Bedrock AgentCore, CloudWatch</p>
+          <a class="btn" data-a="button" href="#home">Back to the terminal</a>
+        </div>
+      </section>
+    </main>
+
+    <nav id="status" aria-label="Platform">
+      <a href="#home" class="esc">esc</a>
+      <a href="#platform"><i>0</i><span>overview</span></a>
+      <a href="#library"><i>1</i><span>library</span></a>
+      <a href="#delivery"><i>2</i><span>delivery</span></a>
+      <a href="#cost"><i>3</i><span>cost</span></a>
+      <a href="#guardrails"><i>4</i><span>guardrails</span></a>
+      <a href="#agents"><i>5</i><span>agents</span></a>
+    </nav>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

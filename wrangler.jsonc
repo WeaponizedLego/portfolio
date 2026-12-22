@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The Worker's name, and its address: <name>.<your-subdomain>.workers.dev
+  "name": "glen-jensen",
+  "compatibility_date": "2026-12-01",
+  // Wrangler builds the site itself before every deploy, so no separate build step is needed.
+  "build": {
+    "command": "pnpm build"
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
