@@ -65,6 +65,7 @@ p { margin: 0; max-width: 50ch; text-wrap: pretty; }
 h2 { font-weight: 600; font-size: min(7.4vw, 128px, 19vh); }
 .tools { color: var(--accent); font-size: 14px; }
 .btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; min-height: max(46px, calc(var(--cell) * 7)); padding: 0 calc(var(--cell) * 3); font-size: 15px; text-decoration: none; }
+.btns { display: flex; flex-wrap: wrap; gap: calc(var(--cell) * 2); }
 html:not(.ascii-on) .btn { border: 1px solid var(--soft); }
 
 #labels { position: fixed; inset: 0; opacity: 0; pointer-events: none; z-index: 1; overflow: clip; }
@@ -75,6 +76,7 @@ html:not(.ascii-on) .btn { border: 1px solid var(--soft); }
 #status { position: fixed; inset: auto 0 0; z-index: 3; min-height: var(--bar); display: flex; gap: 4px; padding-inline: calc(var(--gut) - 12px); background: rgb(3 6 11 / .9); font-size: 14px; transition: opacity .35s, visibility .35s; }
 .ascii-on:not(.touring) #status { opacity: 0; visibility: hidden; }
 #status a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: var(--bar); padding-inline: 12px; text-decoration: none; color: var(--soft); }
+#status [hidden] { display: none !important; }
 #status i { font-style: normal; color: var(--accent); }
 #status a:hover { color: var(--ink); }
 #status a[aria-current] { color: #1a0d00; background: var(--accent); }

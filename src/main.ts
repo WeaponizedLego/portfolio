@@ -1,6 +1,6 @@
 import { createPage, hash2, lookThrough, mixCameras, type Cloud, type OrbitCamera, type Projector, type Scene, type Shape } from "./engine";
 import { arrival, BLEED, drawWindow } from "./bleed";
-import { costAt, GATES, LIGHT, POINTS, SHAPES, tool, type Vec } from "./shapes";
+import { costAt, GATES, LIGHT, listener, POINTS, SHAPES, strand, SUN, tool, WATER, WORLDS, type Vec } from "./shapes";
 import { ease, Tour } from "./tour";
 import "./style.css";
 
@@ -14,6 +14,8 @@ const HOME = 0;
 const term = $(".term");
 const labels = $("#labels");
 const status = all<HTMLAnchorElement>("#status a:not(.esc)");
+/** The stops of a tour, as view numbers. Home belongs to none. */
+const stopsOf = (tour?: string) => views.flatMap((v, i) => (tour && v.dataset.tour === tour ? [i] : []));
 const viewAt = () => Math.max(0, views.findIndex((v) => `#${v.id}` === location.hash));
 
 // ---- cameras and labels, one per view ----------------------------------------------------------
@@ -26,11 +28,22 @@ const wide: OrbitCamera[] = [
   { ...base, yaw: -1.95, pitch: 0.42, dist: 4, zoom: 1.2, sx: -0.23, sy: 0.02, light: 0.75 },
   { ...base, yaw: 0.4, pitch: 0.3, dist: 4.2, zoom: 1.2, sx: 0.23, light: 0.8 },
   { ...base, yaw: 2.6, pitch: 0.25, dist: 4.6, zoom: 1.15, sx: -0.24, light: 0.95 },
+  { ...base, ty: -0.1, yaw: 0.6, pitch: 0.13, dist: 5.1, zoom: 1.2, sx: 0.23, light: 0.9 },
+  { ...base, yaw: 1.2, pitch: 0.12, roll: 0.42, dist: 5.6, zoom: 1.15, sx: -0.23, light: 0.8 },
+  { ...base, yaw: 0.9, pitch: 0.46, dist: 4.4, zoom: 1.2, sx: 0.23, light: 0.85 },
+  { ...base, ty: 0.08, yaw: -1.35, pitch: 0.26, dist: 5.9, zoom: 1.2, sx: -0.24, light: 1.2 },
+  { ...base, yaw: 0.85, pitch: 0.55, dist: 5.3, zoom: 1.2, sx: 0.24, light: 1.1 },
+  { ...base, ty: 0.02, yaw: -1.4, pitch: 0.2, dist: 6.2, zoom: 1.2, sx: -0.24, light: 1.2 },
+  { ...base, yaw: 0.5, pitch: 0.42, dist: 6.9, zoom: 1.2, sx: 0.23, light: 1 },
+  { ...base, yaw: 0.8, pitch: 0.62, dist: 6, zoom: 1.2, sx: -0.24, light: 0.95 },
+  { ...base, yaw: -1.25, pitch: 0.28, dist: 6.5, zoom: 1.2, sx: 0.23, light: 0.95 },
+  { ...base, yaw: -1.57, pitch: 0.08, dist: 7.6, zoom: 1.2, sx: -0.24, light: 1 },
+  { ...base, yaw: 0.6, pitch: 0.6, roll: 0.18, dist: 4.9, zoom: 1.2, sx: 0.23, light: 1.05 },
 ];
-const tall: Partial<OrbitCamera>[] = [{ sy: -0.33, zoom: 1.5 }, ...Array.from({ length: 6 }, () => ({ sx: 0, sy: -0.29, zoom: 1.2 }))];
+const tall: Partial<OrbitCamera>[] = [{ sy: -0.33, zoom: 1.5 }, ...Array.from({ length: wide.length - 1 }, () => ({ sx: 0, sy: -0.29, zoom: 1.2 }))];
 /** How much each view turns by itself: a full turn (rad/s) or a sway (rad). */
-const TURN = [0, 0.05, 0.07, 0, 0, 0.09, 0.08];
-const SWAY = [0.16, 0, 0, 0.16, 0.14, 0, 0];
+const TURN = [0, 0.05, 0.07, 0, 0, 0.09, 0.08, 0.08, 0.16, 0.04, 0, 0, 0, 0.06, 0, 0, 0, 0.05];
+const SWAY = [0.16, 0, 0, 0.16, 0.14, 0, 0, 0, 0, 0, 0.22, 0.3, 0.25, 0, 0.3, 0.2, 0.24, 0];
 
 const LABELS: { text: string; at: Vec }[][] = [
   [],
@@ -40,6 +53,17 @@ const LABELS: { text: string; at: Vec }[][] = [
   [{ text: "one feature, one day", at: [0.35, -0.2 + costAt(0.35, -0.1), -0.1] }],
   [{ text: "one job", at: [0, 0.26, 0] }],
   [{ text: "gateway", at: [0, 0.4, 0] }, ...["logs", "metrics", "cost"].map((text, i) => ({ text, at: tool([12, 8, 3][i]).map((v) => v * 1.18) as Vec }))],
+  [{ text: "what users see", at: [0, 1.02, 0] }, { text: "what I build", at: [0, WATER - 0.75, 0] }],
+  [{ text: "request", at: strand(0.75, 0) }, { text: "answer", at: strand(-0.55, 1) }],
+  [{ text: "one update", at: [0, 0.98, 0] }, { text: "every listener", at: listener(3).map((v, i) => (i === 1 ? v + 0.17 : v)) as Vec }],
+  [{ text: "before", at: [-0.82, -0.72, 0] }, { text: "after", at: [0.82, -0.72, 0] }],
+  [{ text: "new version", at: [0.35, 0.5, 0.2] }, { text: "still on the old one", at: [-0.95, 0.24, -0.95] }],
+  [{ text: "raw logs", at: [0, 1.32, 0] }, { text: "slowest first", at: [0, -1.24, 0] }],
+  WORLDS.map(({ name, at, size }) => ({ text: name, at: [at[0], at[1] + size + 0.12, at[2]] as Vec })),
+  [{ text: "one app", at: [0.95, 0.3, -0.95] }, { text: "one account", at: [-0.95, 0.3, 0.95] }],
+  [{ text: "one file", at: [-0.95, 0.72, 0] }, { text: "encrypted pieces", at: [0.85, 1.02, 0] }],
+  [{ text: "health", at: [0.45, 0.56, 0] }, { text: "action bar", at: [0.1, -0.78, 0] }],
+  [{ text: "you are here", at: [SUN[0], SUN[1] + 0.16, SUN[2]] }],
 ];
 /** Document area of the text in the current view, CSS px; labels keep out of it. */
 let copy: DOMRect | null = null;
@@ -53,7 +77,11 @@ let page: ReturnType<typeof createPage> | undefined;
 function show(k: number) {
   views.forEach((v, i) => v.classList.toggle("on", i === k));
   root.classList.toggle("touring", k !== HOME);
-  status.forEach((a, i) => (i + 1 === k ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  status.forEach((a, i) => {
+    if (k !== HOME) a.hidden = a.dataset.tour !== views[k].dataset.tour;
+    if (i + 1 === k) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   pins = LABELS[k].map(({ text, at }) => {
     const el = document.createElement("span");
     const b = document.createElement("b");
@@ -117,12 +145,13 @@ function run(input: string) {
   const [cmd = "", ...args] = input.trim().toLowerCase().split(/\s+/);
   const name = (["cd", "open", "cat", "ls"].includes(cmd) && args[0] ? args[0] : cmd).replace(/^\.\/|\/$/g, "");
   type("");
-  if (name === "platform") return open(1);
+  const stop = views.findIndex((v) => v.id === name);
+  if (stop > HOME) return open(stop);
   if (rows.some((r) => r.dataset.cmd === name)) {
     jolt = 1;
-    return say(`${name}: not deployed yet. platform/ is up.`);
+    return say(`${name}: not deployed yet. platform/, backend/ and projects/ are up.`);
   }
-  if (cmd === "help") return say("Commands: ls, open platform, whoami, clear. Or use the arrow keys and Enter.");
+  if (cmd === "help") return say("Commands: ls, open platform, open backend, open projects, whoami, clear. Or use the arrow keys and Enter.");
   if (cmd === "ls") return say(rows.map((r) => `${r.dataset.cmd}/`).join("  "));
   if (cmd === "whoami") return say("You are a visitor. I am Glen.");
   if (cmd === "clear") return say("");
@@ -155,15 +184,28 @@ addEventListener("keydown", (e) => {
     return;
   }
   const k = tour.target;
-  const last = views.length - 1;
+  const stops = stopsOf(views[k].dataset.tour);
+  const last = stops[stops.length - 1];
   const vertical = !scrolls();
   if (e.key === "Escape") open(HOME);
   else if (e.key === "ArrowRight" || (vertical && (e.key === "ArrowDown" || e.key === "PageDown"))) open(Math.min(last, k + 1));
-  else if (e.key === "ArrowLeft" || (vertical && (e.key === "ArrowUp" || e.key === "PageUp"))) open(Math.max(1, k - 1));
-  else if (/^[0-5]$/.test(e.key)) open(Number(e.key) + 1);
+  else if (e.key === "ArrowLeft" || (vertical && (e.key === "ArrowUp" || e.key === "PageUp"))) open(Math.max(stops[0], k - 1));
+  else if (/^\d$/.test(e.key) && stops[Number(e.key)]) open(stops[Number(e.key)]);
   else return;
   e.preventDefault();
 });
+/** One stop on or back. Before the first stop is the terminal, unless `home` is off. */
+function step(by: number, home = true) {
+  const k = tour.target;
+  if (k === HOME) {
+    if (by > 0) open(Math.max(1, views.findIndex((v) => v.id === rows[sel].dataset.cmd)));
+    return;
+  }
+  const stops = stopsOf(views[k].dataset.tour);
+  const next = stops.indexOf(k) + by;
+  if (stops[next]) open(stops[next]);
+  else if (next < 0 && home) open(HOME);
+}
 let pushed = 0;
 let lastWheel = 0;
 let quiet = true; // one step per gesture: wait for the wheel to rest
@@ -177,7 +219,7 @@ addEventListener("wheel", (e) => {
   if (tour.moving || !quiet) return;
   pushed += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
   if (Math.abs(pushed) < 50) return;
-  open(tour.target + Math.sign(pushed));
+  step(Math.sign(pushed));
   quiet = false;
 }, { passive: true });
 let touch: Touch | null = null;
@@ -186,7 +228,7 @@ addEventListener("touchend", (e) => {
   if (!page || !touch || tour.target === HOME) return;
   const dx = e.changedTouches[0].clientX - touch.clientX;
   const dy = e.changedTouches[0].clientY - touch.clientY;
-  if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) open(Math.max(1, tour.target - Math.sign(dx)));
+  if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) step(-Math.sign(dx), false);
 }, { passive: true });
 
 // ---- the intro: ink runs down, then lines appear as it passes ------------------------------------------------
@@ -285,8 +327,10 @@ const scene: Scene = {
     for (const l of pins) {
       const [x, y] = project(...l.at);
       const px = x * f.cell;
+      // Not over the copy, the status line or the edge of the screen.
+      const edge = Math.min(px - 40, f.vw - px - 40, y * f.cell + 48, (f.vh - 48 - y * f.cell) * 2);
       const away = copy ? Math.max(copy.left - px, px - copy.left - Math.min(copy.width, 620)) : 99;
-      l.el.style.opacity = clamp(away / 40 - 1.5).toFixed(2);
+      l.el.style.opacity = clamp(Math.min(away, edge) / 40 - 1.5).toFixed(2);
       l.el.style.transform = `translate3d(${(x * f.cell).toFixed(1)}px, ${(y * f.cell).toFixed(1)}px, 0)`;
     }
   },

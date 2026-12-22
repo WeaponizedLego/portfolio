@@ -3,7 +3,7 @@
 
 import { hash2 } from "./engine";
 
-export type Style = "zoom" | "shift" | "vortex" | "pour" | "lift";
+export type Style = "zoom" | "shift" | "vortex" | "pour" | "lift" | "crush" | "wave" | "fold";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export const ease = (v: number) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
@@ -15,9 +15,12 @@ const SKY_WARP: Record<Style, [number, number, number, number]> = {
   vortex: [-0.45, 4.2, 0, 0],
   pour: [0.15, 0.3, 0, 1.9],
   lift: [0.5, -0.8, 0, -1.7],
+  crush: [-0.94, 0.4, 0, 0],
+  wave: [0.2, 1.6, 0.8, 0.3],
+  fold: [-0.5, -2.6, 0.5, 0],
 };
 /** Between view k and k + 1. */
-const BETWEEN: Style[] = ["zoom", "shift", "vortex", "pour", "zoom", "lift"];
+const BETWEEN: Style[] = ["zoom", "shift", "vortex", "pour", "zoom", "lift", "vortex", "crush", "wave", "fold", "zoom", "pour", "zoom", "wave", "crush", "fold", "vortex"];
 
 export class Tour {
   /** The view on screen, and the one it came from. */
@@ -113,6 +116,23 @@ export class Tour {
         [dx, dy] = [dx * c - dy * e, dx * e + dy * c];
         break;
       }
+      case "crush":
+        // Like an old tube switching off: down to one bright line.
+        dy = dy * (1 - q) ** 2 + (n - 0.5) * q * 2;
+        dx *= 1 + q * q * 0.9 * (0.4 + n);
+        break;
+      case "wave":
+        // Rows swing out on a wave that grows.
+        dx += side * this.dir * q * q * cols * 0.5 + Math.sin(dy * 0.16 + q * 7) * q * 26;
+        dy += Math.sin(dx * 0.05 + q * 5) * q * 12;
+        break;
+      case "fold": {
+        // Turns like a page around the middle of the screen.
+        const c = Math.cos(q * 1.5);
+        const depth = 1 + side * this.dir * (dx / cols) * Math.sin(q * 1.5) * 1.3;
+        dx *= c; dy *= Math.max(0.2, depth);
+        break;
+      }
       case "pour":
       case "lift":
         // Columns run like wet paint.
@@ -131,6 +151,9 @@ export class Tour {
       case "zoom": return `scale(${(this.near ? 1 + q * q * 3.2 : 1 - q * 0.72).toFixed(4)})`;
       case "shift": return `translateX(${(side * this.dir * q * q * vw * 0.6).toFixed(1)}px)`;
       case "vortex": return `rotate(${(side * this.dir * q * q * 1.3).toFixed(4)}rad) scale(${(1 - q * 0.55).toFixed(4)})`;
+      case "crush": return `scale(${(1 + q * q * 0.6).toFixed(4)}, ${Math.max(0.001, (1 - q) ** 2).toFixed(4)})`;
+      case "wave": return `translateX(${(side * this.dir * q * q * vw * 0.5).toFixed(1)}px) skewX(${(Math.sin(q * 7) * q * 24).toFixed(2)}deg)`;
+      case "fold": return `perspective(1200px) rotateY(${(side * this.dir * q * 86).toFixed(2)}deg)`;
       default: return `translateY(${((this.style === "pour" ? 1 : -1) * -side * this.dir * q * q * vw * 0.25).toFixed(1)}px)`;
     }
   }

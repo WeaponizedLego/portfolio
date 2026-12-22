@@ -19,12 +19,12 @@ pnpm run deploy     # Cloudflare; "run" matters
 
 - `index.html`: all the copy. One `<section class="view">` per stop, still a normal page without WebGL.
 - `src/main.ts`: cameras, terminal commands, input, and the wiring.
-- `src/tour.ts`: the transitions (zoom, shift, vortex, pour, lift).
+- `src/tour.ts`: the transitions (zoom, shift, vortex, pour, lift, crush, wave, fold).
 - `src/bleed.ts`: the terminal window and the ink that reveals it.
 - `src/shapes.ts`: the shapes the points take. All have the same number of points.
 - `src/engine/`: the engine. `Sky.shape` / `Sky.morph` and the `warp`, `presence`, `busy` and `beforeLayout` scene hooks are new here.
 
 To add a stop: a section in `index.html`, a shape and colour in `shapes.ts`, a camera, turn, sway and labels in `main.ts`,
-a transition in `tour.ts`, and a link in `#status`.
+a transition in `tour.ts`, and a link in `#status`. `data-tour` says which folder a stop belongs to; the order in `index.html` is the order everywhere.
 
 Open with `?test` to stop the clock, then draw frames from the console with `page.renderAt(seconds)`.

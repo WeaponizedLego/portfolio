@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Glen Jensen, platform engineer</title>
-    <meta name="description" content="Glen Jensen, platform engineer and backend developer: AWS accounts, CDK libraries, delivery pipelines, cost, guardrails and tools for AI agents." />
+    <meta name="description" content="Glen Jensen, platform engineer and backend developer: AWS accounts, CDK libraries, delivery pipelines, cost and guardrails, and the APIs, real-time services and data behind apps." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Glen Jensen, platform engineer" />
     <meta property="og:description" content="A portfolio in a terminal, drawn live in text characters." />
@@ -27,8 +27,8 @@
           <nav aria-label="Main">
             <ul id="menu">
               <li data-line><a href="#platform" data-a="row" data-cmd="platform"><b>platform/</b><span>AWS, CDK, pipelines, cost</span></a></li>
-              <li data-line><button type="button" data-a="row" data-cmd="backend"><b>backend/</b><span>not deployed yet</span></button></li>
-              <li data-line><button type="button" data-a="row" data-cmd="projects"><b>projects/</b><span>not deployed yet</span></button></li>
+              <li data-line><a href="#backend" data-a="row" data-cmd="backend"><b>backend/</b><span>APIs, real-time, data, Go</span></a></li>
+              <li data-line><a href="#projects" data-a="row" data-cmd="projects"><b>projects/</b><span>apps, an addon, experiments</span></a></li>
               <li data-line><button type="button" data-a="row" data-cmd="contact"><b>contact/</b><span>not deployed yet</span></button></li>
             </ul>
           </nav>
@@ -37,7 +37,7 @@
         </div>
       </section>
 
-      <section class="view stop" id="platform">
+      <section data-tour="platform" class="view stop" id="platform">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/platform $</span> cat overview</p>
           <h2 data-a="type"><span class="l">Solid</span> <span class="l">ground</span></h2>
@@ -47,7 +47,7 @@
         </div>
       </section>
 
-      <section class="view stop right" id="library">
+      <section data-tour="platform" class="view stop right" id="library">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/platform $</span> cat library</p>
           <h2 data-a="type"><span class="l">Paved</span> <span class="l">roads</span></h2>
@@ -56,7 +56,7 @@
         </div>
       </section>
 
-      <section class="view stop" id="delivery">
+      <section data-tour="platform" class="view stop" id="delivery">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/platform $</span> cat delivery</p>
           <h2 data-a="type"><span class="l">Safe</span> <span class="l">to ship</span></h2>
@@ -65,7 +65,7 @@
         </div>
       </section>
 
-      <section class="view stop right" id="cost">
+      <section data-tour="platform" class="view stop right" id="cost">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/platform $</span> cat cost</p>
           <h2 data-a="type"><span class="l">What it</span> <span class="l">costs</span></h2>
@@ -74,7 +74,7 @@
         </div>
       </section>
 
-      <section class="view stop" id="guardrails">
+      <section data-tour="platform" class="view stop" id="guardrails">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/platform $</span> cat guardrails</p>
           <h2 data-a="type"><span class="l">Least</span> <span class="l">access</span></h2>
@@ -83,7 +83,7 @@
         </div>
       </section>
 
-      <section class="view stop right" id="agents">
+      <section data-tour="platform" class="view stop right" id="agents">
         <div class="copy" data-snap>
           <p class="cmd"><span>~/platform $</span> cat agents</p>
           <h2 data-a="type"><span class="l">Tools</span> <span class="l">for AI</span></h2>
@@ -92,16 +92,140 @@
           <a class="btn" data-a="button" href="#home">Back to the terminal</a>
         </div>
       </section>
+      <section class="view stop" id="backend" data-tour="backend">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/backend $</span> cat overview</p>
+          <h2 data-a="type"><span class="l">Under</span> <span class="l">the app</span></h2>
+          <p data-a="clear">Users see an app. Under it are the parts that sign them in, keep their data and pass it on. I build those parts, as Lambda functions or as containers, whichever fits the load.</p>
+          <p class="tools" data-a="clear">TypeScript, Node.js, Go, MongoDB</p>
+          <a class="btn" data-a="button" href="#apis">Go below</a>
+        </div>
+      </section>
+
+      <section class="view stop right" id="apis" data-tour="backend">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/backend $</span> cat apis</p>
+          <h2 data-a="type"><span class="l">Clear</span> <span class="l">answers</span></h2>
+          <p data-a="clear">An API is a promise to people who cannot read my code. Input is validated before anything acts on it, roles decide who may call what, and an error says what went wrong.</p>
+          <p class="tools" data-a="clear">REST, OpenAPI, Joi, JWT, Lambda, Express</p>
+        </div>
+      </section>
+
+      <section class="view stop" id="realtime" data-tour="backend">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/backend $</span> cat realtime</p>
+          <h2 data-a="type"><span class="l">Always</span> <span class="l">live</span></h2>
+          <p data-a="clear">Some data is worth little a minute later. I have built services that take in updates over HTTP, check and reshape them, and pass them on over one long-lived, compressed WebSocket.</p>
+          <p class="tools" data-a="clear">WebSocket, Express, Docker, ECS</p>
+        </div>
+      </section>
+
+      <section class="view stop right" id="data" data-tour="backend">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/backend $</span> cat data</p>
+          <h2 data-a="type"><span class="l">Move the</span> <span class="l">data</span></h2>
+          <p data-a="clear">I have moved services from SQL to MongoDB, sign-in and sessions included. Data that is written once and rarely read, such as audit logs, goes to S3, where it can still be queried.</p>
+          <p class="tools" data-a="clear">MongoDB, PostgreSQL, MySQL, S3, Athena</p>
+        </div>
+      </section>
+
+      <section class="view stop" id="rollouts" data-tour="backend">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/backend $</span> cat rollouts</p>
+          <h2 data-a="type"><span class="l">Change</span> <span class="l">quietly</span></h2>
+          <p data-a="clear">Replacing a provider should be boring. A small share of the traffic goes to the new one, the share grows in steps, and whatever is missing falls back to something that works.</p>
+          <p class="tools" data-a="clear">Gradual rollouts, fallbacks, Jest</p>
+        </div>
+      </section>
+
+      <section class="view stop right" id="tools" data-tour="backend">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/backend $</span> cat tools</p>
+          <h2 data-a="type"><span class="l">Small</span> <span class="l">tools</span></h2>
+          <p data-a="clear">When logs are too big to read, I write something that reads them. One of my Go tools streams database logs into SQLite and shows the slow queries, who sent them and what they cost. It ships as a single file.</p>
+          <p class="tools" data-a="clear">Go, SQLite, Vue</p>
+          <a class="btn" data-a="button" href="#home">Back to the terminal</a>
+        </div>
+      </section>
+
+      <section class="view stop" id="projects" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat overview</p>
+          <h2 data-a="type"><span class="l">Things</span> <span class="l">I made</span></h2>
+          <p data-a="clear">This is what I build when nobody asks me to: apps for everyday life, a new look for a game, and a few ideas that had to be tried.</p>
+          <p class="tools" data-a="clear">TypeScript, Go, Lua, WebGL2</p>
+          <div class="btns">
+            <a class="btn" data-a="button" href="#weeve">Open the first</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="view stop right" id="weeve" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat weeve</p>
+          <h2 data-a="type"><span class="l">Life in</span> <span class="l">order</span></h2>
+          <p data-a="clear">Weeve is a family of small web apps, each for one part of everyday life: routines, drinks, training, the calendar. They share one account and one design, and they keep working when the connection does not.</p>
+          <p class="tools" data-a="clear">Nuxt, Fastify, Supabase, Docker</p>
+          <div class="btns">
+            <a class="btn" data-a="button" href="https://weeve.dk">Visit weeve.dk</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="view stop" id="shardbox" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat shardbox</p>
+          <h2 data-a="type"><span class="l">Silly</span> <span class="l">storage</span></h2>
+          <p data-a="clear">Shardbox keeps your files in Discord, which is a bad idea and a good exercise. Every file is cut into pieces, encrypted, and posted as messages. Even the database is backed up there.</p>
+          <p class="tools" data-a="clear">Go, SQLite, AES-256-GCM, React</p>
+          <div class="btns">
+            <a class="btn" data-a="button" href="https://shardbox.soop.dk">Open Shardbox</a>
+            <a class="btn" data-a="button" href="https://github.com/WeaponizedLego/discord-cloud-storage">Read the code</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="view stop right" id="hunters-ui" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat hunters-ui</p>
+          <h2 data-a="type"><span class="l">Ink and</span> <span class="l">gilt</span></h2>
+          <p data-a="clear">Hunters UI is a complete interface for World of Warcraft: Forever, in smoked marble and gold. The art is generated from code, and a pipeline builds, tests and releases the addon. It is in beta.</p>
+          <p class="tools" data-a="clear">Lua, Node.js, GitHub Actions</p>
+        </div>
+      </section>
+
+      <section class="view stop" id="milky-way" data-tour="projects">
+        <div class="copy" data-snap>
+          <p class="cmd"><span>~/projects $</span> cat milky-way</p>
+          <h2 data-a="type"><span class="l">Drawn</span> <span class="l">in text</span></h2>
+          <p data-a="clear">Milky Way is the page this site grew out of. You scroll from outside the galaxy to the Sun, and on to the black hole in the middle. It is all text characters, with a normal web page underneath.</p>
+          <p class="tools" data-a="clear">WebGL2, TypeScript, Cloudflare Workers</p>
+          <div class="btns">
+            <a class="btn" data-a="button" href="#home">Back to the terminal</a>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <nav id="status" aria-label="Platform">
+    <nav id="status" aria-label="Stops">
       <a href="#home" class="esc">esc</a>
-      <a href="#platform"><i>0</i><span>overview</span></a>
-      <a href="#library"><i>1</i><span>library</span></a>
-      <a href="#delivery"><i>2</i><span>delivery</span></a>
-      <a href="#cost"><i>3</i><span>cost</span></a>
-      <a href="#guardrails"><i>4</i><span>guardrails</span></a>
-      <a href="#agents"><i>5</i><span>agents</span></a>
+      <a data-tour="platform" href="#platform"><i>0</i><span>overview</span></a>
+      <a data-tour="platform" href="#library"><i>1</i><span>library</span></a>
+      <a data-tour="platform" href="#delivery"><i>2</i><span>delivery</span></a>
+      <a data-tour="platform" href="#cost"><i>3</i><span>cost</span></a>
+      <a data-tour="platform" href="#guardrails"><i>4</i><span>guardrails</span></a>
+      <a data-tour="platform" href="#agents"><i>5</i><span>agents</span></a>
+      <a data-tour="backend" href="#backend"><i>0</i><span>overview</span></a>
+      <a data-tour="backend" href="#apis"><i>1</i><span>apis</span></a>
+      <a data-tour="backend" href="#realtime"><i>2</i><span>realtime</span></a>
+      <a data-tour="backend" href="#data"><i>3</i><span>data</span></a>
+      <a data-tour="backend" href="#rollouts"><i>4</i><span>rollouts</span></a>
+      <a data-tour="backend" href="#tools"><i>5</i><span>tools</span></a>
+      <a data-tour="projects" href="#projects"><i>0</i><span>overview</span></a>
+      <a data-tour="projects" href="#weeve"><i>1</i><span>weeve</span></a>
+      <a data-tour="projects" href="#shardbox"><i>2</i><span>shardbox</span></a>
+      <a data-tour="projects" href="#hunters-ui"><i>3</i><span>hunters-ui</span></a>
+      <a data-tour="projects" href="#milky-way"><i>4</i><span>milky-way</span></a>
     </nav>
     <script type="module" src="/src/main.ts"></script>
   </body>

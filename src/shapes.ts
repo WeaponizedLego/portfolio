@@ -10,6 +10,7 @@ export interface Points { pos: Float32Array; col: Float32Array }
 const TAU = Math.PI * 2;
 const STILL = -1;
 const mix = (a: Vec, b: Vec, m: number): Vec => [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m];
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const times = (c: Vec, k: number): Vec => [c[0] * k, c[1] * k, c[2] * k];
 
 const ICE: Vec = [0.62, 0.82, 1];
@@ -217,6 +218,317 @@ function gateway(): Points {
   });
 }
 
-export const SHAPES: (() => Points)[] = [cloud, landing, library, pipeline, cost, guard, gateway];
+// ---- 7: an iceberg: a small tip above the water, most of it below ----------------------------------
+export const WATER = 0.3;
+const BERG = Array.from({ length: 11 }, (_, j) => {
+  const y = 0.86 - j * 0.2;
+  const wide = y > WATER ? (0.9 - y) * 0.62 : 0.86 * Math.sqrt(Math.max(0, 1 - ((y - 0.02) / 1.22) ** 2));
+  return Array.from({ length: 10 }, (_, i): Vec => {
+    const a = ((i + (j % 2) * 0.5) / 10) * TAU;
+    const d = wide * (0.72 + 0.5 * hash2(i, j, 14));
+    return [d * Math.cos(a), y + 0.09 * (hash2(i, j, 15) - 0.5), d * Math.sin(a)];
+  });
+});
+function iceberg(): Points {
+  return build(8, (r, put) => {
+    if (r(0) < 0.2) {
+      // The water: rings that open out from the ice.
+      const d = 0.42 + (Math.floor(r(1) * 12) / 11) * 1.25;
+      const a = r(2) * TAU;
+      return put([d * Math.cos(a), WATER + 0.02 * Math.sin(d * 16), d * Math.sin(a)], times(TEAL, 0.75 * (1.5 - d * 0.7)), d * 0.6);
+    }
+    const j = Math.min(9, Math.floor(r(3) ** 0.85 * 10));
+    const i = Math.floor(r(4) * 10);
+    const up = r(5) < 0.5;
+    const odd = j % 2;
+    const [A, B, C]: Vec[] = up
+      ? [BERG[j][i], BERG[j][(i + 1) % 10], BERG[j + 1][(i + odd) % 10]]
+      : [BERG[j + 1][i], BERG[j + 1][(i + 1) % 10], BERG[j][(i + 1 - odd) % 10]];
+    // On an edge of the facet, or somewhere inside it.
+    let u = r(6), v = r(7);
+    const edge = r(8) < 0.5;
+    if (edge) v = 0;
+    else if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    const p = [0, 1, 2].map((k) => A[k] + (B[k] - A[k]) * v + (C[k] - A[k]) * u) as Vec;
+    const facet = 0.3 + 0.7 * hash2(i + (up ? 20 : 0), j, 16);
+    const depth = clamp01((WATER - p[1]) / 1.4);
+    const c = p[1] > WATER ? PAPER : mix(ICE, DEEP, depth * 0.9);
+    put(p, times(c, (edge ? 1.15 : 0.5 * facet) * (p[1] > WATER ? 1.25 : 1)));
+  });
+}
+
+// ---- 8: request and answer: two strands, joined step by step --------------------------------------------
+export const strand = (y: number, s: number): Vec => [0.46 * Math.cos(y * 3.6 + s * Math.PI), y, 0.46 * Math.sin(y * 3.6 + s * Math.PI)];
+function helix(): Points {
+  return build(9, (r, put) => {
+    const u = r(0);
+    const side = r(1) < 0.5 ? 0 : 1;
+    const color = side ? AMBER : ICE;
+    if (u < 0.55) {
+      const y = (r(2) * 2 - 1) * 1.35;
+      const p = strand(y, side);
+      const b = onSphere(r(3), r(4));
+      // The request runs down, the answer runs up.
+      put([p[0] + b[0] * 0.05, p[1] + b[1] * 0.05, p[2] + b[2] * 0.05], times(color, 0.85), (side ? y : -y) * 0.5 + 2);
+    } else {
+      const y = ((Math.floor(r(2) * 22) + 0.5) / 11 - 1) * 1.32;
+      const a = strand(y, 0), b = strand(y, 1);
+      const s = r(3);
+      if (u < 0.85) put(mix(a, b, s), times(s < 0.5 ? ICE : AMBER, 0.42));
+      else {
+        const n = onSphere(r(4), r(5));
+        const p = side ? b : a;
+        put([p[0] + n[0] * 0.095, p[1] + n[1] * 0.095, p[2] + n[2] * 0.095], times(color, 1.1));
+      }
+    }
+  });
+}
+
+// ---- 9: ripples: one source, everybody hears it ----------------------------------------------------------
+const LISTENERS = Array.from({ length: 13 }, (_, i): Vec => {
+  const a = i * 2.39996 + 0.4;
+  const d = 0.55 + 0.75 * Math.sqrt((i + 0.5) / 13);
+  return [d * Math.cos(a), 0.12 + 0.3 * hash2(i, 2, 17), d * Math.sin(a)];
+});
+export const listener = (i: number): Vec => LISTENERS[i];
+function ripples(): Points {
+  return build(10, (r, put) => {
+    const u = r(0);
+    if (u < 0.66) {
+      const d = 0.08 + (Math.floor(Math.sqrt(r(1)) * 24) / 23) * 1.4;
+      const a = r(2) * TAU;
+      const fade = 1.1 - d * 0.5;
+      put([d * Math.cos(a), -0.25 + 0.13 * Math.cos(d * 15) * fade, d * Math.sin(a)], times(mix(TEAL, DEEP, clamp01(d / 1.5)), 0.95 * fade), d * 0.55);
+    } else if (u < 0.76) {
+      const s = r(1);
+      const w = 0.045 * (1 - s) + 0.008;
+      put([w * Math.cos(r(2) * TAU), -0.2 + s * 0.95, w * Math.sin(r(2) * TAU)], AMBER, 1 - s);
+    } else if (u < 0.81) {
+      const b = onSphere(r(1), r(2));
+      put([b[0] * 0.09, 0.78 + b[1] * 0.09, b[2] * 0.09], times(AMBER, 1.2));
+    } else {
+      const p = LISTENERS[Math.floor(r(1) * 13)];
+      const b = onSphere(r(2), r(3));
+      if (r(4) < 0.68) put([p[0] + b[0] * 0.065, p[1] + b[1] * 0.065, p[2] + b[2] * 0.065], times(ICE, 0.9), Math.hypot(p[0], p[2]) * 0.55);
+      else put([p[0], -0.25 + r(5) * (p[1] + 0.25), p[2]], times(ICE, 0.35));
+    }
+  });
+}
+
+// ---- 10: two databases and what flows between them ----------------------------------------------------------
+function databases(): Points {
+  return build(11, (r, put) => {
+    const u = r(0);
+    if (u < 0.3) {
+      // Records on their way, in five arcs.
+      const s = r(1);
+      const lane = Math.floor(r(2) * 5) - 2;
+      const b = onSphere(r(3), r(4));
+      const h = Math.sin(s * Math.PI);
+      return put([-0.62 + s * 1.24 + b[0] * 0.02, 0.38 + h * (0.42 + lane * 0.07) + b[1] * 0.02, lane * 0.16 * (0.5 + h) + b[2] * 0.02], times(mix(ICE, AMBER, s), 0.7), s * 0.8 + lane * 0.21 + 1);
+    }
+    const right = r(1) < 0.5;
+    const x = right ? 0.82 : -0.82;
+    const color = right ? AMBER : VIOLET;
+    const disk = Math.floor(r(2) * 4);
+    const y = -0.55 + disk * 0.24;
+    const a = r(3) * TAU;
+    const k = r(4);
+    if (k < 0.5) put([x + 0.44 * Math.cos(a), y + (r(5) < 0.5 ? 0 : 0.17), 0.44 * Math.sin(a)], color);
+    else if (k < 0.8) put([x + 0.44 * Math.cos((Math.floor(r(5) * 24) / 24) * TAU), y + r(6) * 0.17, 0.44 * Math.sin((Math.floor(r(5) * 24) / 24) * TAU)], times(color, 0.55), y + 1);
+    else {
+      const d = 0.44 * Math.sqrt(r(5));
+      put([x + d * Math.cos(a), 0.34, d * Math.sin(a)], times(color, 0.45));
+    }
+  });
+}
+
+// ---- 11: a crowd; the new version reaches a few, then more, then all ------------------------------------------
+const CROWD = 15;
+function crowd(): Points {
+  return build(12, (r, put) => {
+    const i = Math.floor(r(0) * CROWD), j = Math.floor(r(1) * CROWD);
+    const x = (i / (CROWD - 1) - 0.5) * 2.5, z = (j / (CROWD - 1) - 0.5) * 2.5;
+    const d = Math.hypot(x - 0.35, z - 0.2) + (hash2(i, j, 19) - 0.5) * 0.3;
+    const on = d < 0.78;
+    const h = on ? 0.3 - d * 0.16 : 0;
+    const phase = d * 0.42;
+    const k = r(2);
+    if (k < 0.62) {
+      const b = onSphere(r(3), r(4));
+      put([x + b[0] * 0.05, h + 0.02 + b[1] * 0.05, z + b[2] * 0.05], times(on ? AMBER : ICE, on ? 1.1 : 0.42), phase);
+    } else {
+      const a = r(3) * TAU;
+      const y = r(4);
+      const w = 0.03 + 0.03 * (1 - y);
+      put([x + w * Math.cos(a), -0.24 + y * (h + 0.2), z + w * Math.sin(a)], times(on ? AMBER : DEEP, on ? 0.45 : 0.8), phase);
+    }
+  });
+}
+
+// ---- 12: a funnel: tangled lines go in, tidy rows come out ----------------------------------------------------
+function funnel(): Points {
+  return build(13, (r, put) => {
+    const u = r(0);
+    if (u < 0.42) {
+      const id = Math.floor(r(1) * 46);
+      const s = r(2);
+      const a = hash2(id, 1, 23) * TAU + s * (2 + 5 * hash2(id, 2, 23));
+      const y = 1.15 - s * 1.1;
+      const d = 0.06 + (y - 0.05) ** 1.5 * (0.55 + 0.35 * hash2(id, 3, 23));
+      const wild = 0.12 * (1 - s) * Math.sin(s * 40 + id);
+      put([(d + wild) * Math.cos(a), y + wild, (d + wild) * Math.sin(a)], times(mix(CORAL, LIME, s), 0.55), s * 0.8 + hash2(id, 4, 23));
+    } else if (u < 0.62) {
+      const y = 0.05 + (Math.floor(r(1) * 7) / 6) * 0.98;
+      const a = r(2) * TAU;
+      const d = 0.09 + (y - 0.05) ** 1.5 * 0.92;
+      put([d * Math.cos(a), y, d * Math.sin(a)], times(ICE, 0.6), a / TAU);
+    } else if (u < 0.68) put([0.03 * Math.cos(r(1) * TAU), 0.05 - r(2) * 0.3, 0.03 * Math.sin(r(1) * TAU)], LIME, r(2) * 0.3 + 0.8);
+    else {
+      const row = Math.floor(r(1) * 6);
+      const w = 0.8 - row * 0.1;
+      const p = onEdges(r, 2, [-0.8 + w, -0.32 - row * 0.15, 0], [w, 0.045, 0.2]);
+      put(p, times(row === 0 ? AMBER : LIME, 0.95 - row * 0.07), (p[0] + 0.8) * 0.3 + row * 0.12);
+    }
+  });
+}
+
+// ---- 13: four small worlds around one core, one for each project --------------------------------------------
+const GOLD: Vec = [1, 0.78, 0.36];
+const orbit = (radius: number, a: number): Vec => [radius * Math.cos(a), radius * 0.16 * Math.sin(a + radius * 3), radius * Math.sin(a)];
+export const WORLDS = [
+  { name: "weeve", radius: 0.55, angle: 0.6, size: 0.12, color: TEAL },
+  { name: "shardbox", radius: 0.85, angle: 2.5, size: 0.15, color: VIOLET },
+  { name: "hunters-ui", radius: 1.15, angle: 4.2, size: 0.18, color: GOLD },
+  { name: "milky-way", radius: 1.45, angle: 5.8, size: 0.14, color: ICE },
+].map((w) => ({ ...w, at: orbit(w.radius, w.angle) }));
+function worlds(): Points {
+  return build(14, (r, put) => {
+    const u = r(0);
+    const w = WORLDS[Math.floor(r(1) * WORLDS.length)];
+    if (u < 0.14) put(times(onSphere(r(2), r(3)), 0.2), times(AMBER, 1.1));
+    else if (u < 0.52) {
+      const a = r(2) * TAU;
+      const p = orbit(w.radius + (r(3) - 0.5) * 0.014, a);
+      put(p, times(w.color, 0.42), a / TAU + w.radius);
+    } else {
+      // Bands of latitude, so each world reads as a ball.
+      const b = r(4) < 0.6 ? onSphere((Math.floor(r(2) * 8) + 0.5) / 8, r(3)) : onSphere(r(2), r(3));
+      put([w.at[0] + b[0] * w.size, w.at[1] + b[1] * w.size, w.at[2] + b[2] * w.size], times(w.color, 0.55 + 0.45 * Math.max(0, b[1])));
+    }
+  });
+}
+
+// ---- 14: cloth: every app is a thread, held together by the ones that cross them ---------------------------------
+const THREADS = 13;
+function cloth(): Points {
+  const gap = 2 / (THREADS - 1);
+  return build(15, (r, put) => {
+    const i = Math.floor(r(1) * THREADS);
+    const at = i * gap - 1;
+    const warp = r(0) < 0.5;
+    const s = r(2) * 2.5 - 1.25; // the ends hang loose
+    const over = Math.cos((s + 1) / gap * Math.PI + i * Math.PI) * (warp ? 1 : -1);
+    const b = onSphere(r(3), r(4));
+    const x = warp ? at : s, z = warp ? s : at;
+    const drape = 0.13 * Math.sin(x * 2.1 + 0.6) * Math.cos(z * 1.7);
+    const color = warp ? [TEAL, ICE, VIOLET, LIME, CORAL][i % 5] : AMBER;
+    put([x + b[0] * 0.032, drape + over * 0.04 + b[1] * 0.032, z + b[2] * 0.032], times(color, 0.6 + 0.4 * over), s * 0.4 + hash2(i, warp ? 1 : 2, 25));
+  });
+}
+
+// ---- 15: a file that comes apart into pieces ----------------------------------------------------------------------
+const CUTS = 5;
+function shards(): Points {
+  return build(16, (r, put) => {
+    const i = Math.floor(r(0) * CUTS), j = Math.floor(r(1) * CUTS), k = Math.floor(r(2) * CUTS);
+    const id = i + j * CUTS + k * CUTS * CUTS;
+    const loose = clamp01((i - 1) / 3) ** 1.3;
+    const push = 1 + loose * 0.95;
+    const c: Vec = [
+      -1.1 + i * 0.21 + loose * (0.75 + 0.55 * hash2(id, 1, 27)),
+      (j - 2) * 0.21 * push + loose * (hash2(id, 2, 27) - 0.5) * 0.35,
+      (k - 2) * 0.21 * push + loose * (hash2(id, 3, 27) - 0.5) * 0.35,
+    ];
+    const e = r(9) < 0.75 ? onEdges(r, 3, [0, 0, 0], [0.09, 0.09, 0.09]) : ([(r(3) - 0.5) * 0.18, (r(4) - 0.5) * 0.18, (r(5) - 0.5) * 0.18] as Vec);
+    const a = loose * (hash2(id, 4, 27) - 0.5) * 3, b = loose * (hash2(id, 5, 27) - 0.5) * 3;
+    const x = e[0] * Math.cos(a) - e[1] * Math.sin(a), y = e[0] * Math.sin(a) + e[1] * Math.cos(a);
+    const z = e[2] * Math.cos(b) - y * Math.sin(b), v = e[2] * Math.sin(b) + y * Math.cos(b);
+    put([c[0] + x, c[1] + v, c[2] + z], times(mix(ICE, VIOLET, loose), 0.6 + 0.35 * loose), (c[0] + 1.1) * 0.4);
+  });
+}
+
+// ---- 16: a game's unit frame: a gilt medallion, slanted bars and a row of slots -------------------------------------
+const LEAN = 0.44;
+const BARS: { y: number; h: number; w: number; full: number; color: Vec }[] = [
+  { y: 0.24, h: 0.15, w: 1.5, full: 0.78, color: CORAL },
+  { y: -0.03, h: 0.05, w: 1.3, full: 0.6, color: TEAL },
+  { y: -0.2, h: 0.03, w: 1.1, full: 0.4, color: AMBER },
+];
+function unitFrame(): Points {
+  return build(17, (r, put) => {
+    const u = r(0);
+    const deep = (r(9) - 0.5) * 0.1;
+    if (u < 0.24) {
+      // The medallion's rims, with a bead at every step.
+      const a = r(1) * TAU;
+      const bead = Math.cos(a * 24) > 0.4 ? 0.025 : 0;
+      const d = r(2) < 0.6 ? 0.46 + bead : 0.38;
+      put([-0.92 + d * Math.cos(a), 0.06 + d * Math.sin(a), deep], times(GOLD, 0.95), a / TAU);
+    } else if (u < 0.36) {
+      // A bow and its arrow.
+      const s = r(1) * 2 - 1;
+      const k = r(2);
+      const w = (r(3) - 0.5) * 0.02;
+      if (k < 0.45) put([-1 + 0.2 * Math.cos(s * 1.35) + w, 0.06 + 0.27 * Math.sin(s * 1.35), deep * 0.3], PAPER);
+      else if (k < 0.6) put([-0.956 + w * 0.4, 0.06 + s * 0.263, deep * 0.3], times(PAPER, 0.6));
+      else if (k < 0.85) put([-0.92 + s * 0.24, 0.06 + w, deep * 0.3], AMBER);
+      else put([-0.68 - Math.abs(s) * 0.08, 0.06 + s * 0.06 + w, deep * 0.3], AMBER);
+    } else if (u < 0.8) {
+      const pick = r(1);
+      const b = BARS[pick < 0.62 ? 0 : pick < 0.85 ? 1 : 2];
+      const rim = r(2) < 0.36;
+      let s = r(3), v = r(4) * 2 - 1;
+      if (rim) r(5) < 0.8 ? (v = v < 0 ? -1.25 : 1.25) : (s = s < 0.5 ? 0 : 1);
+      else if (s > b.full && r(6) < 0.85) s *= b.full;
+      const y = b.y + v * b.h;
+      const p: Vec = [-0.36 + s * b.w + (y - b.y) * LEAN, y, rim ? deep : 0];
+      const paint = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(s * 17 + v * 2.4 + Math.sin(s * 7) * 2));
+      put(p, rim ? times(GOLD, 0.85) : times(b.color, (s > b.full ? 0.2 : 0.95) * paint), rim ? STILL : s * 0.8 + b.y);
+    } else {
+      const i = Math.floor(r(1) * 9);
+      const x = -1.2 + i * 0.29;
+      if (r(2) < 0.75) put(onEdges(r, 3, [x, -0.55, 0], [0.115, 0.115, 0.04]), times(GOLD, 0.8), i * 0.11);
+      else put([x + (r(3) - 0.5) * 0.18, -0.55 + (r(4) - 0.5) * 0.18, 0], times([ICE, CORAL, TEAL, VIOLET][i % 4], 0.45));
+    }
+  });
+}
+
+// ---- 17: the Milky Way: a bar, four arms, and us on one of them --------------------------------------------------------
+const armAt = (d: number, arm: number): number => 2.7 * Math.log(d / 0.28) + (arm * TAU) / 4;
+export const SUN: Vec = [0.82 * Math.cos(armAt(0.82, 1)), 0.02, 0.82 * Math.sin(armAt(0.82, 1))];
+function milkyWay(): Points {
+  return build(18, (r, put) => {
+    const u = r(0);
+    const g = (k: number) => (r(k) + r(k + 1) + r(k + 2) - 1.5) / 1.5;
+    if (u < 0.2) {
+      const p = g(1), q = g(4), h = g(7);
+      return put([p * 0.42, h * 0.15, q * 0.2], times(mix(PAPER, AMBER, clamp01(Math.abs(p))), 0.95));
+    }
+    if (u < 0.23) {
+      const b = onSphere(r(1), r(2));
+      return put([SUN[0] + b[0] * 0.035, SUN[1] + b[1] * 0.035, SUN[2] + b[2] * 0.035], times(AMBER, 1.4));
+    }
+    const arm = Math.floor(r(1) * 4);
+    const d = 0.28 + r(2) ** 0.8 * 1.15;
+    const wide = u < 0.82 ? 0.07 + d * 0.06 : 0.42;
+    const a = armAt(d, arm);
+    const p: Vec = [d * Math.cos(a) + g(3) * wide, g(6) * 0.05, d * Math.sin(a) + g(9) * wide];
+    const birth = r(12) < 0.08;
+    put(p, times(birth ? CORAL : mix(PAPER, ICE, clamp01(d)), (u < 0.82 ? 0.75 : 0.35) * (1.25 - d * 0.5) * (birth ? 1.4 : 1)), d * 0.6 + arm * 0.25);
+  });
+}
+
+export const SHAPES: (() => Points)[] = [cloud, landing, library, pipeline, cost, guard, gateway, iceberg, helix, ripples, databases, crowd, funnel, worlds, cloth, shards, unitFrame, milkyWay];
 /** The colour each shape throws on the headlines. */
-export const LIGHT: Vec[] = [ICE, TEAL, VIOLET, TEAL, AMBER, CORAL, LIME];
+export const LIGHT: Vec[] = [ICE, TEAL, VIOLET, TEAL, AMBER, CORAL, LIME, ICE, ICE, TEAL, VIOLET, AMBER, LIME, AMBER, TEAL, VIOLET, GOLD, ICE];
